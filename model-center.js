@@ -28,9 +28,9 @@
  function safe(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
  function toastMsg(s){if(typeof toast==="function")toast(s);else alert(s)}
  function projectPrompt(){
-  const task=$("#modelTask").value,idx=Number($("#modelShot").value),shots=(window.data&&data.shots)||[],shot=idx>=0?shots[idx]:null;
+  const task=$("#modelTask").value,idx=Number($("#modelShot").value),shots=(typeof data!=="undefined"?data.shots:[]),shot=idx>=0?shots[idx]:null;
   const name=$("#projectName")?.value||"未命名项目",story=$("#story")?.value||"";
-  const chars=((window.data&&data.characters)||[]).map(c=>c.name+"："+c.look+"；服装："+c.costume).join("。");
+  const chars=((typeof data!=="undefined"?data.characters:[])).map(c=>c.name+"："+c.look+"；服装："+c.costume).join("。");
   if(task==="story")return "你是一名专业漫剧编剧。请基于项目《"+name+"》创作可视化、可制作的剧情方案。故事梗概："+story+"。请给出人物目标、冲突、场景、情绪转折和集尾钩子。";
   if(task==="character")return "为漫剧《"+name+"》设计角色定妆与三视图。现有角色资料："+(chars||"请根据故事梗概设计主角")+"。要求：同一角色正面、侧面、背面三视图；纯色背景；全身完整入画；面部、发型、服装、装备严格一致；适合作为后续镜头唯一角色参考基准。故事："+story;
   if(!shot)return "请先在「分镜脚本」生成或选择一个镜头，再回来选择具体分镜。项目："+name+"。故事："+story;
@@ -41,7 +41,7 @@
   const saved=getStore();
   $("#providerGrid").innerHTML=providers.map(p=>'<article class="model-provider"><div class="provider-mark">'+({chatgpt:"✳",doubao:"豆",jimeng:"即",muse:"M",buming:"不"}[p.id])+'</div><h4>'+p.name+'</h4><p>'+p.role+'</p><small>'+p.kind+'</small><div class="provider-actions">'+(p.url?'<button class="btn secondary" data-open="'+p.id+'">打开工具</button>':'<button class="btn secondary" data-config="'+p.id+'">配置入口</button>')+'<button class="btn ghost" data-use="'+p.id+'">设为目标</button></div></article>').join("");
   $("#apiLinks").innerHTML=apiProviders.map(p=>'<a class="api-link" href="'+(p.url||"#")+'" '+(p.url?'target="_blank" rel="noopener"':'data-comfy-link="1"')+'>'+p.name+' ↗</a>').join("");
-  const shots=(window.data&&data.shots)||[];$("#modelShot").innerHTML='<option value="-1">不指定分镜</option>'+shots.map((s,i)=>'<option value="'+i+'">'+(i+1)+'. '+safe(s.title)+'</option>').join("");
+  const shots=(typeof data!=="undefined"?data.shots:[]);$("#modelShot").innerHTML='<option value="-1">不指定分镜</option>'+shots.map((s,i)=>'<option value="'+i+'">'+(i+1)+'. '+safe(s.title)+'</option>').join("");
   $("#modelPrompt").value=projectPrompt();
   $("#modelHistory").innerHTML=(saved.history||[]).slice().reverse().map(x=>'<div class="model-history-item"><b>'+safe(x.tool)+' · '+safe(x.task)+'</b><p>'+safe(x.time)+'</p><small>'+safe(x.prompt.slice(0,180))+'</small></div>').join("")||'<div class="empty">还没有任务记录。</div>';
   $("#comfyUrl").value=saved.comfyUrl||"";
@@ -55,7 +55,7 @@
  $("#copyModelPrompt").onclick=()=>{const t=$("#modelPrompt").value;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).then(()=>toastMsg("提示词已复制")).catch(()=>toastMsg("复制失败，请长按文本复制"));else toastMsg("请长按文本复制");};
  $("#openModelTarget").onclick=()=>{const id=$("#modelTarget").value,p=providers.find(x=>x.id===id),saved=getStore(),url=(p&&p.url)||saved[id+"Url"];if(!url){toastMsg("这个工具的官方入口尚未配置，请先点击工具卡片「配置入口」");return}window.open(url,"_blank","noopener");};
  $("#saveModelTask").onclick=()=>{const saved=getStore();saved.history=saved.history||[];saved.history.push({tool:$("#modelTarget").selectedOptions[0].textContent,task:$("#modelTask").selectedOptions[0].textContent,prompt:$("#modelPrompt").value,time:new Date().toLocaleString()});saved.history=saved.history.slice(-30);putStore(saved);render();toastMsg("任务已记录");};
- $("#modelAssetInput").onchange=e=>{const files=[...e.target.files];let done=0;files.forEach(f=>{if(!f.type.startsWith("image/")){done++;return}const reader=new FileReader();reader.onload=()=>{if(window.data&&data.assets){data.assets.push({name:f.name,url:reader.result});save();}done++;$("#modelImportStatus").textContent="已导入图片 "+done+"/"+files.length+"；视频文件请先保存在「文件」中，后续版本增加视频预览管理。";};reader.readAsDataURL(f);});if(!files.length)return;};
+ $("#modelAssetInput").onchange=e=>{const files=[...e.target.files];let done=0;files.forEach(f=>{if(!f.type.startsWith("image/")){done++;return}const reader=new FileReader();reader.onload=()=>{if(typeof data!=='undefined'&&data.assets){data.assets.push({name:f.name,url:reader.result});save();}done++;$("#modelImportStatus").textContent="已导入图片 "+done+"/"+files.length+"；视频文件请先保存在「文件」中，后续版本增加视频预览管理。";};reader.readAsDataURL(f);});if(!files.length)return;};
  $("#saveComfyUrl").onclick=()=>{const v=$("#comfyUrl").value.trim();if(v&&!/^https?:\/\//i.test(v)){toastMsg("请输入以 http:// 或 https:// 开头的地址");return}const s=getStore();s.comfyUrl=v;putStore(s);$("#comfyStatus").textContent=v?"ComfyUI 地址已保存在本机；尚未执行 API 连通性测试。":"已清除 ComfyUI 地址。";};
  const saved=getStore();if(saved.comfyUrl)$("#comfyStatus").textContent="已配置 ComfyUI 地址。";
  render();
