@@ -10,3 +10,8 @@
 
 ## 验收状态
 JavaScript 语法已解析；真实 Safari/iPhone 触控、存储与原工作台回归尚未测试。未发布到正式 GitHub Pages。请先验证再合并。
+
+## V4.5.1 Muse 私密任务页桥接
+画布添加 Muse 视频草稿节点，输入文本，点击 Muse 草稿审核，逐条勾选，再复制 JSON 或导出文件。打开原私密任务页，将 JSON 粘贴至导入框，选择待审核。沿用本机已保存的 Apps Script /exec 地址，不写入或公开地址，不发送网络任务。每个节点固定 CV- 镜号与 CANVAS- 任务ID；内容变化后请新建节点并先核对旧任务。每条10秒，图片与连线不会随 JSON 上传。
+
+已通过语法解析、与现有 Apps Script validate_/plan_ 的兼容测试（待审核、10秒、重复跳过及7项拒绝测试）。未运行真实 Apps Script、Muse4AI、Codex MCP 或 iPhone 浏览器端到端测试，未合并或发布。
