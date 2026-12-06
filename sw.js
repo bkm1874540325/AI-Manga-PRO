@@ -1,5 +1,5 @@
-const CACHE='aimanga-pro-v4-3-1-cache';
-const FILES=['./','./index.html','./style.css','./app.js','./manifest.webmanifest','./icon.svg','./production.css','./production.js','./model-center.css','./model-center.js','./muse-center.js'];
+const CACHE='aimanga-pro-v4-4-cache';
+const FILES=['./','./index.html','./style.css','./app.js','./manifest.webmanifest','./icon.svg','./production.css','./production.js','./model-center.css','./model-center.js','./muse-center.js','./flagship.js','./flagship.css'];
 const allowed=new Set(FILES.map(p=>new URL(p,self.registration.scope).href));
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('aimanga-pro-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
