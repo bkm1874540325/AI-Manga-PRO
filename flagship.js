@@ -7,7 +7,9 @@ function validDrive(raw){try{const u=new URL(raw);return u.protocol==="https:"&&
 function createShot(project,no,prompt){no=String(no).trim();prompt=String(prompt).trim();if(!no||no.length>150||!prompt||prompt.length>20000)throw Error("镜号或提示词为空/过长");return {id:"TASK-"+uid(),project,type:"shot",no,prompt,character:"",ref:"",first:"",last:"",review:false,updated:Date.now()}}
 function parseBatch(text,project,existing){const lines=text.split(/\r?\n/).filter(s=>s.trim());if(!lines.length||lines.length>LIMIT)throw Error("一次输入1–100条");if(existing.length+lines.length>LIMIT)throw Error("当前项目最多100条旗舰分镜");const names=new Set(existing.map(s=>s.no));return lines.map((line,i)=>{const p=line.indexOf("|");if(p<1)throw Error("第"+(i+1)+"行缺少 |");const s=createShot(project,line.slice(0,p),line.slice(p+1));if(names.has(s.no))throw Error("重复镜号："+s.no);names.add(s.no);return s})}
 function promptFor(s,characters){const c=characters.find(x=>x.id===s.character);const p=s.prompt+(c&&c.look?"\n角色一致性文字约束："+c.name+"："+c.look:"");if(p.length>20000)throw Error("组合提示词超过20000字符："+s.no);return p}
-function pack(shots,characters){if(!shots.length||shots.length>LIMIT)throw Error("请选择1–100条分镜");if(shots.some(s=>!s.review))throw Error("请先审核所选分镜");const drafts=shots.map(s=>({id:s.id,no:s.no,prompt:promptFor(s,characters)}));if(drafts.reduce((n,d)=>n+d.prompt.length,0)>250000)throw Error("提示词总长超过25万字符，请拆批");return JSON.stringify({version:1,drafts})}
+const shotCollator=new Intl.Collator("en",{numeric:true,sensitivity:"base"});
+function sortShots(shots){return [...shots].sort((a,b)=>shotCollator.compare(String(a.no),String(b.no))||String(a.no).localeCompare(String(b.no))||String(a.id).localeCompare(String(b.id)))}
+function pack(shots,characters){if(!shots.length||shots.length>LIMIT)throw Error("请选择1–100条分镜");if(shots.some(s=>!s.review))throw Error("请先审核所选分镜");const drafts=sortShots(shots).map(s=>({id:s.id,no:s.no,prompt:promptFor(s,characters)}));if(drafts.reduce((n,d)=>n+d.prompt.length,0)>250000)throw Error("提示词总长超过25万字符，请拆批");return JSON.stringify({version:1,drafts})}
 function localGate(count,confirmed,max){return confirmed===true&&Number.isInteger(count)&&count>0&&count<=max}
 let db, records=[],view="shots",project="",busy=false,selected=new Set(),urls=[];
 const nav=document.createElement("button");nav.className="nav";nav.dataset.tab="flagship";nav.textContent="✦";const span=document.createElement("span");span.textContent="旗舰工作台";nav.append(span);document.querySelector(".sidebar nav").append(nav);
@@ -30,7 +32,7 @@ function area(value="",placeholder=""){const n=node("textarea");n.value=value;n.
 function select(opts,value=""){const n=node("select");for(const [v,t] of opts){const o=node("option",t);o.value=v;n.append(o)}n.value=value;return n}
 function card(title){const n=node("div",null,"panel f44-stack");n.append(node("h3",title));return n}
 function actions(...children){const n=node("div",null,"f44-actions");n.append(...children);return n}
-function current(type){return records.filter(r=>r.project===project&&r.type===type)}
+function current(type){const list=records.filter(r=>r.project===project&&r.type===type);return type==="shot"?sortShots(list):list}
 function revoke(){for(const u of urls)URL.revokeObjectURL(u);urls=[]}
 function blobURL(b){const u=URL.createObjectURL(b);urls.push(u);return u}
 function openDB(){return new Promise((res,rej)=>{const q=indexedDB.open(DB,1);q.onupgradeneeded=()=>q.result.createObjectStore(STORE,{keyPath:"id"});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);q.onblocked=()=>rej(Error("数据库被其他页面占用"))})}
