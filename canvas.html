@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#11101b"><title>AI漫剧 PRO V4.5 · 无限画布预览</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#11101b"><title>AI漫剧 PRO V4.5.1 · 无限画布预览</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#100e18;color:#eee9ff;font:15px system-ui,sans-serif}button,input,textarea,select{font:inherit;color:inherit}button,select,input[type=text]{background:#272038;border:1px solid #68558f;border-radius:8px;padding:10px}button{cursor:pointer}button:focus-visible{outline:2px solid #c4aaff}a{color:#cfb9ff}header{padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}header h1{font-size:18px;margin:0;flex:1;min-width:170px}#tools{display:flex;gap:7px;flex-wrap:wrap;padding:0 12px 10px}#status{padding:8px 12px;color:#c9bde0;font-size:13px;min-height:32px;overflow-wrap:anywhere}#stage{position:relative;height:62vh;height:62dvh;min-height:300px;overflow:hidden;touch-action:none;background-color:#151221;background-image:radial-gradient(#50446a 1px,transparent 1px);background-size:22px 22px;border-block:1px solid #55466e}#world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}#edges{position:absolute;overflow:visible;pointer-events:none}#cards{position:absolute;left:0;top:0}.node{position:absolute;width:230px;height:210px;border:1px solid #7763a2;border-radius:12px;background:#242034;box-shadow:0 8px 24px #0006;overflow:hidden;display:flex;flex-direction:column}.node.active{border:2px solid #c3a4ff}.grip{display:flex;justify-content:space-between;align-items:center;padding:9px;background:#3a2b59;cursor:grab;touch-action:none;font-weight:700}.grip button{padding:4px 8px}.node textarea{resize:none;flex:1;min-height:35px;border:0;padding:8px;background:#211b30;width:100%;touch-action:pan-y;outline-offset:-2px}.node img{display:block;max-height:65px;width:100%;object-fit:contain;background:#151221}.node .actions{display:flex;gap:5px;padding:5px}.node .actions button{flex:1;padding:5px;font-size:12px}#hint{padding:10px 12px;font-size:13px;color:#c9bde0;line-height:1.6}#zoom{font-variant-numeric:tabular-nums}input[type=file]{display:none}
-</style></head><body><header><h1>✦ AI漫剧 PRO V4.5 · 无限画布</h1><a href="index.html">返回原工作台</a></header>
-<div id="tools"><select id="kind" aria-label="节点类型"><option>剧本</option><option>角色三视图</option><option>参考图</option><option>分镜</option><option>首帧</option><option>尾帧</option><option>Muse 视频草稿</option><option>剪辑备注</option></select><button id="add">＋ 节点</button><button id="demo">示例流程</button><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button><button id="zoom">100%</button><button id="export">导出 JSON</button><button id="import">导入 JSON</button><input id="jsonFile" type="file" accept=".json,application/json"><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></div>
+#musePanel{margin:12px;padding:14px;border:1px solid #68558f;border-radius:12px;background:#242034}#musePanel h2{font-size:18px;margin:0}#musePanel p{font-size:13px;line-height:1.6;color:#d8cbed}#musePanel [hidden]{display:none!important}.museButtons{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.museReviewRow{display:flex;gap:10px;align-items:flex-start;border-top:1px solid #54466f;padding:10px 0}.museReviewRow input{width:20px;height:20px;flex:none}.museReviewRow span{min-width:0;flex:1}.museReviewRow strong{overflow-wrap:anywhere;font-size:13px}.museReviewRow pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px system-ui;margin:7px 0}#museOutput{width:100%;background:#151221;border:1px solid #68558f;border-radius:8px;padding:8px;margin:10px 0;resize:vertical}</style></head><body><header><h1>✦ AI漫剧 PRO V4.5.1 · 无限画布</h1><a href="index.html">返回原工作台</a></header>
+<div id="tools"><select id="kind" aria-label="节点类型"><option>剧本</option><option>角色三视图</option><option>参考图</option><option>分镜</option><option>首帧</option><option>尾帧</option><option>Muse 视频草稿</option><option>剪辑备注</option></select><button id="add">＋ 节点</button><button id="demo">示例流程</button><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button><button id="zoom">100%</button><button id="museBridge">Muse 草稿审核</button><button id="export">导出 JSON</button><button id="import">导入 JSON</button><input id="jsonFile" type="file" accept=".json,application/json"><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></div>
 <div id="status" role="status">本机预览 · 不调用模型、不消耗额度</div><div id="stage"><div id="world"><svg id="edges" xmlns="http://www.w3.org/2000/svg" width="1" height="1"><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#b69bf7"/></marker></defs><g id="lines"></g></svg><div id="cards"></div></div></div>
 <div id="hint">拖动节点标题移动；拖动空白处平移，空白处双指缩放。点击某节点「连线」后点击目标节点标题完成连接，再次点原节点取消。重复连接会删除该线。图片可添加至节点。画布数据独立保存在当前浏览器；建议定期导出。此版本的视频节点仅为任务草稿，不会自动提交 Muse。</div>
-<script>
+<section id="musePanel" hidden><h2>V4.5.1 · Muse 草稿审核</h2><p>仅导出文字任务，固定 10 秒/条。画布连线、参考图、首尾帧不会随草稿上传；不得视作已完成图生视频接入。</p><p id="musePrivateNote"></p><div class="museButtons"><button id="museRefresh">重新读取画布</button><button id="museClose">关闭</button></div><div id="museReviewList"></div><p id="museStatus" role="status"></p><div class="museButtons"><button id="museCopy">复制审核草稿 JSON</button><button id="museDownload">导出任务 JSON</button><a id="musePrivateLink" target="_blank" rel="noopener noreferrer" hidden>打开原私密任务页</a></div><textarea id="museOutput" readonly hidden rows="5" aria-label="可手动复制的 JSON 草稿"></textarea><p>导入时选择「待审核」。同一节点使用固定任务ID，避免重复导入；已入库的节点如修改内容，应新建节点并先核对旧任务。请勿把草稿直接标记为待生成，除非已核实额度并明确确认。</p></section><script>
 (()=>{"use strict";
 const $=id=>document.getElementById(id), key="aimanga-canvas-v45-preview", types=[...$("kind").options].map(x=>x.value);
 let state={version:1,nodes:[],edges:[],view:{x:20,y:20,s:1}}, linking=null, imageTarget=null, pointers=new Map(), gesture=null;
@@ -42,6 +42,51 @@ stage.addEventListener("wheel",e=>{if(e.target.closest("textarea"))return;e.prev
 $("imageFile").onchange=async e=>{const f=e.target.files[0],target=imageTarget;e.target.value="";if(!f)return;if(f.size>1000000||!["image/png","image/jpeg","image/webp","image/gif"].includes(f.type)){say("请选择1 MB以内的 PNG/JPEG/WebP/GIF");return}const reader=new FileReader();reader.onload=()=>{const n=state.nodes.find(x=>x.id===target);if(n&&validImage(reader.result)){const old=n.image;n.image=reader.result;if(JSON.stringify(state).length>3500000){n.image=old;say("画布图片总量过大，请减少图片");return}render();save()}};reader.onerror=()=>say("读取图片失败");reader.readAsDataURL(f)};
 $("export").onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="AI-Manga-PRO-v45-canvas.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 $("import").onclick=()=>$("jsonFile").click();$("jsonFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{if(f.size>8000000)throw Error("文件过大");const next=validate(JSON.parse(await f.text()));if(JSON.stringify(next).length>3500000)throw Error("超出本机存储上限");if(!confirm("替换当前画布？请先导出旧画布备份。"))return;state=next;linking=null;render();save()}catch(err){say("导入失败："+err.message)}};
+function canvasMusePack(nodes,chosen){
+ if(!Array.isArray(chosen)||!chosen.length||chosen.length>100)throw Error("请审核并选择1–100条视频节点");
+ const ids=new Set(),names=new Set();let total=0;
+ const drafts=chosen.map(item=>{
+  const n=nodes.find(x=>x.id===item.nodeId);
+  if(!n||n.type!=="Muse 视频草稿"||n.text!==item.original)throw Error("节点已修改或删除，请重新审核");
+  if(typeof n.id!=="string"||!/^[A-Za-z0-9_-]{1,93}$/.test(n.id))throw Error("节点ID不兼容，请新建视频节点并复制提示词");
+  const no="CV-"+n.id,id="CANVAS-"+n.id,prompt=n.text.trim();
+  if(!prompt||prompt.length>20000||ids.has(id)||names.has(no))throw Error("提示词为空、过长或节点重复");
+  total+=prompt.length;if(total>250000)throw Error("本批提示词超过25万字符，请拆批");
+  ids.add(id);names.add(no);return {id,no,prompt};
+ });
+ return {version:1,drafts};
+}
+function canvasMuseURL(raw){
+ const u=new URL(String(raw).trim());
+ if(u.protocol!=="https:"||u.hostname!=="script.google.com"||u.username||u.password||u.port||u.search||u.hash||!/^\/(?:macros|a\/macros\/[A-Za-z0-9.-]+)\/s\/[A-Za-z0-9_-]+\/exec$/.test(u.pathname))throw Error("尚未配置有效的私密任务页，请返回原工作台设置");
+ return u.href;
+}
+
+const musePanel=$("musePanel"),museList=$("museReviewList"),museStatus=$("museStatus"),museOutput=$("museOutput");
+let reviewRows=[];
+function museSay(s){museStatus.textContent=s}
+function clearMuseOutput(){museOutput.value="";museOutput.hidden=true}
+function refreshMuse(){
+ clearMuseOutput();reviewRows=[];museList.replaceChildren();
+ const nodes=state.nodes.filter(n=>n.type==="Muse 视频草稿");
+ for(const n of nodes){
+  const row=document.createElement("label");row.className="museReviewRow";
+  const box=document.createElement("input");box.type="checkbox";box.disabled=!n.text.trim();box.onchange=clearMuseOutput;
+  const wrap=document.createElement("span"),heading=document.createElement("strong"),pre=document.createElement("pre");
+  heading.textContent="CV-"+n.id+" · 10秒";pre.textContent=n.text||"提示词为空";
+  wrap.append(heading,pre);row.append(box,wrap);museList.append(row);
+  reviewRows.push({nodeId:n.id,original:n.text,box});
+ }
+ museSay(nodes.length?"找到 "+nodes.length+" 个视频草稿。逐条阅读并勾选确认。":"没有视频草稿，请先添加 Muse 视频草稿节点。");
+ try{const raw=JSON.parse(localStorage.getItem("aimanga-muse-v431-private-url")||"null");$("musePrivateLink").href=canvasMuseURL(raw);$("musePrivateLink").hidden=false;$("musePrivateNote").textContent="已找到本机私密任务页配置，实际登录状态需打开验证。"}catch{$("musePrivateLink").removeAttribute("href");$("musePrivateLink").hidden=true;$("musePrivateNote").textContent="未找到有效私密页配置，请返回原工作台的 Muse 中心设置。"}
+}
+function reviewedPack(){return JSON.stringify(canvasMusePack(state.nodes,reviewRows.filter(r=>r.box.checked).map(({nodeId,original})=>({nodeId,original}))),null,2)}
+$("museBridge").onclick=()=>{musePanel.hidden=false;refreshMuse();musePanel.scrollIntoView({block:"start"})};
+$("museRefresh").onclick=refreshMuse;
+$("museClose").onclick=()=>{clearMuseOutput();reviewRows=[];museList.replaceChildren();musePanel.hidden=true};
+$("museCopy").onclick=async()=>{try{const raw=reviewedPack();museOutput.value=raw;museOutput.hidden=false;try{await navigator.clipboard.writeText(raw);museSay("已复制审核草稿。打开私密页粘贴，选择待审核；未提交任何生成任务。")}catch{museOutput.focus();museOutput.select();museSay("请长按复制下方 JSON，再到私密页导入为待审核。")}}catch(e){clearMuseOutput();museSay(e.message)}};
+$("museDownload").onclick=()=>{try{const raw=reviewedPack(),url=URL.createObjectURL(new Blob([raw],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="Muse-canvas-drafts-v451.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);museSay("已导出草稿 JSON，未提交任何生成任务。")}catch(e){clearMuseOutput();museSay(e.message)}};
+
 render();
 })();
 </script></body></html>
