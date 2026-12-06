@@ -1,4 +1,4 @@
-const CACHE='aimanga-pro-v4-6-rc1-cache';
+const CACHE='aimanga-pro-v4-8-2-preview-cache';
 const FILES=['./','./index.html','./canvas.html','./style.css','./app.js','./manifest.webmanifest','./icon.svg','./production.css','./production.js','./model-center.css','./model-center.js','./muse-center.js','./frame-batch.js?v=441','./flagship.js?v=441','./flagship.css?v=441'];
 const allowed=new Set(FILES.map(p=>new URL(p,self.registration.scope).href));
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(p=>new Request(new URL(p,self.registration.scope).href,{cache:'reload'})))).then(()=>self.skipWaiting()))});
