@@ -15,3 +15,8 @@ JavaScript 语法已解析；真实 Safari/iPhone 触控、存储与原工作台
 画布添加 Muse 视频草稿节点，输入文本，点击 Muse 草稿审核，逐条勾选，再复制 JSON 或导出文件。打开原私密任务页，将 JSON 粘贴至导入框，选择待审核。沿用本机已保存的 Apps Script /exec 地址，不写入或公开地址，不发送网络任务。每个节点固定 CV- 镜号与 CANVAS- 任务ID；内容变化后请新建节点并先核对旧任务。每条10秒，图片与连线不会随 JSON 上传。
 
 已通过语法解析、与现有 Apps Script validate_/plan_ 的兼容测试（待审核、10秒、重复跳过及7项拒绝测试）。未运行真实 Apps Script、Muse4AI、Codex MCP 或 iPhone 浏览器端到端测试，未合并或发布。
+
+## V4.5.2 智能编排
+点击智能编排，填写项目名、剧本、角色（姓名|外貌）及分镜（镜号|内容），预览并确认追加。也可复制 AI 指令交给 ChatGPT、Codex 或豆包，将返回的 JSON 粘贴到编排框并验证。JSON v1 包含 title、story、characters [{name,look}]、shots [{no,characters,scene,first,last,video}]。本地模板不自动理解剧本，角色引用需通过 JSON 指定。每个分镜新增分镜、首帧、尾帧、Muse 草稿节点；项目总上限仍为100节点、500连线。追加操作先写入本机存储，失败不替换画布。重复追加将创建新节点，勿重复提交相同内容。
+
+已通过 JS 语法解析及两镜一角色的10节点12连线、保留旧节点追加、5项拒绝测试。未进行真实手机交互测试；尚未实现 MCP server 或自动调用任何模型。未合并或发布。
