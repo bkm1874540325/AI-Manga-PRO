@@ -115,7 +115,7 @@ function invalidateGuard(){guardLock("选择或设置已变化，请重新核实
 $("guardLimit").onchange=invalidateGuard;
 $("guardVerified").onchange=()=>{approved=null;guardEpoch++;clearMuseOutput();$("museCopy").disabled=true;$("museDownload").disabled=true;guardStatus("待授权：请确认本批交接。")};
 $("guardRecovery").onchange=()=>{approved=null;guardEpoch++;clearMuseOutput();$("museCopy").disabled=true;$("museDownload").disabled=true;guardStatus("恢复模式已变更，请重新授权。")};
-$("guardStop").onclick=()=>{guardLock("紧急锁定已生效：仅阻止本画布进一步交接；请在 Muse 原页面处理已提交任务。");museSay("本画布已锁定；未调用云端停止接口。")};
+$("guardStop").onclick=()=>{guardLock("紧急锁定已生效：仅阻止本画布进一步交接；请在 Muse 原页面处理已提交任务。");museSay("本画布已锁定；未调用云端停止接口。");say("紧急锁定：画布交接已暂停，外部任务不受影响。")};
 $("guardApprove").onclick=()=>{if(guardBusy)return;try{const g=currentGuard();if(!confirm("授权本次交接 "+g.check.count+" 条草稿（计划 "+g.check.seconds+" 秒）？"+(g.check.duplicates?"含 "+g.check.duplicates+" 条已交接记录，仅用于恢复，务必先核对原表。":"")+" 此操作不提交生成。"))return;approved=guardTicket(g.pack,g.limit,g.recovery);$("museCopy").disabled=false;$("museDownload").disabled=false;guardStatus("已授权一次交接，选择复制或下载。")}catch(e){guardLock(e.message)}};
 async function guardedExport(mode){
  if(guardBusy)return;guardBusy=true;let handoff=false;
